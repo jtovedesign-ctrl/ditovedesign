@@ -195,7 +195,8 @@ document.querySelectorAll('.portfolio-open').forEach((item) => {
     }
     detailPoints.forEach((point, index) => {
       const pointNumber = ['one', 'two', 'three'][index];
-      if (point && item.dataset[`point-${pointNumber}`]) point.textContent = item.dataset[`point-${pointNumber}`];
+      const pointValue = item.getAttribute(`data-point-${pointNumber}`);
+      if (point && pointValue) point.textContent = pointValue;
     });
     portfolioDetail?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
