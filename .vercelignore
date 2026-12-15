@@ -1,0 +1,5 @@
+# 내부 메모·작업 문서는 배포하지 않는다
+*.md
+*.txt
+!robots.txt
+ditovelogo.png
