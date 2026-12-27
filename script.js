@@ -135,7 +135,6 @@ revealItems.forEach((item) => revealObserver.observe(item));
 
 const menuToggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.desktop-nav');
-const portfolioTrack = document.querySelector('.portfolio-track');
 const portfolioCards = document.querySelectorAll('.portfolio-card');
 const portfolioDetail = document.querySelector('#portfolio-detail');
 const detailTitle = document.querySelector('#detail-title');
@@ -148,40 +147,15 @@ const detailPoints = [
   document.querySelector('#detail-point-two'),
   document.querySelector('#detail-point-three')
 ];
-let portfolioIndex = 0;
-let portfolioTimer;
+const detailIndex = document.querySelector('#detail-index');
+const closeDetail = () => portfolioDetail?.close();
+portfolioDetail?.addEventListener('close', () => document.body.classList.remove('detail-open'));
+portfolioDetail?.addEventListener('click', (event) => { if (event.target === portfolioDetail) closeDetail(); });
+portfolioDetail?.querySelectorAll('.detail-close, a[href^="#"]').forEach((el) => el.addEventListener('click', closeDetail));
 
-const movePortfolio = (direction) => {
-  if (!portfolioTrack || portfolioCards.length < 2) return;
-  const visibleCards = window.matchMedia('(max-width: 600px)').matches ? 1 : window.matchMedia('(max-width: 900px)').matches ? 2 : 3;
-  const lastIndex = Math.max(0, portfolioCards.length - visibleCards);
-  portfolioIndex += direction;
-  if (portfolioIndex > lastIndex) portfolioIndex = 0;
-  if (portfolioIndex < 0) portfolioIndex = lastIndex;
-  const cardWidth = portfolioCards[0].getBoundingClientRect().width + 14;
-  portfolioTrack.style.transform = `translateX(-${portfolioIndex * cardWidth}px)`;
-};
-
-document.querySelectorAll('.portfolio-arrow').forEach((button) => {
-  button.addEventListener('click', () => movePortfolio(button.dataset.direction === 'next' ? 1 : -1));
-});
-
-const portfolioSlider = document.querySelector('.portfolio-slider');
-const startPortfolioRoll = () => {
-  clearInterval(portfolioTimer);
-  portfolioTimer = setInterval(() => movePortfolio(1), 4200);
-};
-
-portfolioSlider?.addEventListener('mouseenter', () => clearInterval(portfolioTimer));
-portfolioSlider?.addEventListener('mouseleave', startPortfolioRoll);
-portfolioSlider?.addEventListener('focusin', () => clearInterval(portfolioTimer));
-portfolioSlider?.addEventListener('focusout', (event) => {
-  if (!portfolioSlider.contains(event.relatedTarget)) startPortfolioRoll();
-});
-startPortfolioRoll();
-
-document.querySelectorAll('.portfolio-open').forEach((item) => {
+portfolioCards.forEach((item, cardIndex) => {
   const selectPortfolio = () => {
+    if (detailIndex) detailIndex.textContent = `WORK DETAIL / ${String(cardIndex + 1).padStart(2, '0')}`;
     document.querySelectorAll('.portfolio-card').forEach((card) => card.classList.remove('is-selected'));
     item.classList.add('is-selected');
     detailTitle.textContent = item.dataset.title;
@@ -189,16 +163,22 @@ document.querySelectorAll('.portfolio-open').forEach((item) => {
     detailDescription.textContent = item.dataset.description || '상품의 감정에서 출발해 제작 과정과 선택 정보까지 이어지는 상세페이지를 설계한 작업입니다.';
     detailCover.src = item.dataset.image;
     detailCover.alt = item.dataset.title;
-    if (detailSecondary && item.dataset.detail) {
-      detailSecondary.src = item.dataset.detail;
-      detailSecondary.alt = `${item.dataset.title} 상세 이미지`;
+    if (detailSecondary) {
+      const hasSecondary = item.dataset.detail && item.dataset.detail !== item.dataset.image;
+      detailSecondary.hidden = !hasSecondary;
+      if (hasSecondary) {
+        detailSecondary.src = item.dataset.detail;
+        detailSecondary.alt = `${item.dataset.title} 상세 이미지`;
+      }
     }
     detailPoints.forEach((point, index) => {
       const pointNumber = ['one', 'two', 'three'][index];
       const pointValue = item.getAttribute(`data-point-${pointNumber}`);
       if (point && pointValue) point.textContent = pointValue;
     });
-    portfolioDetail?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    portfolioDetail.querySelector('.detail-images').scrollTop = 0;
+    portfolioDetail.showModal();
+    document.body.classList.add('detail-open');
   };
   item.addEventListener('click', selectPortfolio);
   item.addEventListener('keydown', (event) => {
